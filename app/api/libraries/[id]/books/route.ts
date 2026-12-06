@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { db } from "@/lib/db";
+import { db, touchLibrary } from "@/lib/db";
 import { hasSession } from "@/lib/session";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -42,6 +42,7 @@ export async function POST(req: Request, { params }: Ctx) {
     .select()
     .single();
   if (error) return NextResponse.json({ error: "Couldn't add the book." }, { status: 500 });
+  await touchLibrary(id);
   return NextResponse.json({ book: data });
 }
 
@@ -54,6 +55,7 @@ export async function DELETE(req: Request, { params }: Ctx) {
 
   const { error } = await db().from("books").delete().eq("id", bookId).eq("library_id", id);
   if (error) return NextResponse.json({ error: "Couldn't remove the book." }, { status: 500 });
+  await touchLibrary(id);
   return NextResponse.json({ ok: true });
 }
 

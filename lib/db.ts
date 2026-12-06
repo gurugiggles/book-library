@@ -14,6 +14,11 @@ export function db(): SupabaseClient {
   return client;
 }
 
+/** Mark a library as edited now (books added or removed). */
+export async function touchLibrary(id: string): Promise<void> {
+  await db().from("libraries").update({ updated_at: new Date().toISOString() }).eq("id", id);
+}
+
 export type Book = {
   id: string;
   library_id: string;

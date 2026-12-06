@@ -42,15 +42,26 @@ function SortableBook({ book, onRemove }: { book: BookView; onRemove: () => void
   );
 }
 
+function Updated({ iso }: { iso: string }) {
+  const label = new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return (
+    <time dateTime={iso} suppressHydrationWarning>
+      Last updated {label}
+    </time>
+  );
+}
+
 export default function LibraryView({
   id,
   initialName,
+  initialUpdatedAt,
   initialBooks,
   owner,
   startAdding,
 }: {
   id: string;
   initialName: string;
+  initialUpdatedAt: string;
   initialBooks: BookView[];
   owner: boolean;
   startAdding: boolean;
@@ -58,6 +69,7 @@ export default function LibraryView({
   const router = useRouter();
   const [name, setName] = useState(initialName);
   const [books, setBooks] = useState<BookView[]>(initialBooks);
+  const [updatedAt, setUpdatedAt] = useState(initialUpdatedAt);
   const [preview, setPreview] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const [query, setQuery] = useState("");
@@ -127,6 +139,8 @@ export default function LibraryView({
     if (!res.ok) {
       setBooks(before);
       setError("Couldn't remove that book. Try again.");
+    } else {
+      setUpdatedAt(new Date().toISOString());
     }
   }
 
@@ -209,7 +223,7 @@ export default function LibraryView({
           <div>
             <h1 style={{ fontSize: 36 }}>{name}</h1>
             <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>
-              {books.length === 1 ? "1 book on the shelves" : `${books.length} books on the shelves`}
+              {books.length === 1 ? "1 book on the shelves" : `${books.length} books on the shelves`} · <Updated iso={updatedAt} />
             </p>
           </div>
 
@@ -283,7 +297,9 @@ export default function LibraryView({
           ) : (
             <h1 style={{ fontSize: 40 }}>{name}</h1>
           )}
-          <p className="muted">{books.length === 1 ? "1 book on the shelves" : `${books.length} books on the shelves`}</p>
+          <p className="muted">
+            {books.length === 1 ? "1 book on the shelves" : `${books.length} books on the shelves`} · <Updated iso={updatedAt} />
+          </p>
         </div>
 
         <div className="row" style={{ gap: 8 }}>
@@ -301,7 +317,7 @@ export default function LibraryView({
           <AddBook
             libraryId={id}
             owned={books}
-            onAdded={(b) => setBooks((cur) => [...cur, b])}
+            onAdded={(b) => { setBooks((cur) => [...cur, b]); setUpdatedAt(new Date().toISOString()); }}
             onClose={() => { setAddOpen(false); router.refresh(); }}
           />
         )}

@@ -22,7 +22,7 @@ export default async function LibraryPage({
   const { add } = await searchParams;
   const id = idFromParam(lib);
 
-  const { data: library } = await db().from("libraries").select("id, name").eq("id", id).maybeSingle();
+  const { data: library } = await db().from("libraries").select("*").eq("id", id).maybeSingle();
   if (!library) return <Closed />;
 
   // Renaming changes the readable part of the link; old links keep working and tidy up here.
@@ -43,6 +43,7 @@ export default async function LibraryPage({
     <LibraryView
       id={library.id}
       initialName={library.name}
+      initialUpdatedAt={library.updated_at ?? library.created_at}
       initialBooks={((books ?? []) as Book[]).map((b) => ({
         id: b.id,
         work_key: b.work_key,

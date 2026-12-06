@@ -8,8 +8,12 @@ create table if not exists libraries (
   phrase_hash text not null,
   failed_attempts int not null default 0,
   locked_until timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
+
+-- If you already ran this file before, this adds the new column (safe to run again).
+alter table libraries add column if not exists updated_at timestamptz not null default now();
 
 create table if not exists books (
   id uuid primary key default gen_random_uuid(),
