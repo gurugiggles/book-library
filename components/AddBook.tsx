@@ -78,6 +78,12 @@ export default function AddBook({
       setMTitle("");
       setMAuthor("");
       setManual(false);
+    } else {
+      // Ready for the next book: clear the search and put the cursor back.
+      setQ("");
+      setResults([]);
+      setSearched(false);
+      setTimeout(() => document.getElementById("bq")?.focus(), 0);
     }
   }
 
