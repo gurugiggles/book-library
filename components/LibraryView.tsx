@@ -16,6 +16,7 @@ import {
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import BookCard, { BookView } from "./BookCard";
+import SearchInput from "./SearchInput";
 import AddBook from "./AddBook";
 import ShareSheet from "./ShareSheet";
 import UnlockBox from "./UnlockBox";
@@ -231,7 +232,7 @@ export default function LibraryView({
             <>
               <div className="stack" style={{ gap: 8 }}>
                 <label htmlFor="vq">Do they have it?</label>
-                <input id="vq" className="inp" placeholder="Search by title or author" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <SearchInput id="vq" placeholder="Search by title or author" value={query} onChange={setQuery} />
               </div>
               {authors.length > 1 && (
                 <div className="chips" aria-label="Filter by author">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BookView, Cover } from "./BookCard";
+import SearchInput from "./SearchInput";
 
 type Result = { work_key: string; title: string; author: string; cover_url: string | null };
 
@@ -90,7 +91,7 @@ export default function AddBook({
       {!manual && (
         <>
           <label htmlFor="bq">Search by title or author</label>
-          <input id="bq" className="inp" placeholder="Try goodnight moon, or eric carle" value={q} onChange={(e) => setQ(e.target.value)} />
+          <SearchInput id="bq" placeholder="Try goodnight moon, or eric carle" value={q} onChange={setQ} />
           {searching && <p className="muted">Searching...</p>}
           {error && <p className="err">{error}</p>}
 
