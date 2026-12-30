@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookView, Cover } from "./BookCard";
 import SearchInput from "./SearchInput";
 
@@ -28,6 +28,16 @@ export default function AddBook({
   const [mTitle, setMTitle] = useState("");
   const [mAuthor, setMAuthor] = useState("");
   const [busyKey, setBusyKey] = useState("");
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  function notify(text: string) {
+    clearTimeout(toastTimer.current);
+    setToast({ id: Date.now(), text });
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
+  }
 
   useEffect(() => {
     const term = q.trim();
@@ -81,6 +91,7 @@ export default function AddBook({
       return;
     }
     onAdded(json.book as BookView);
+    notify(`Added “${(json.book as BookView).title}”`);
     if (r.work_key === undefined) {
       setMTitle("");
       setMAuthor("");
@@ -96,6 +107,13 @@ export default function AddBook({
 
   return (
     <div className="card stack" style={{ borderColor: "var(--accent)", borderWidth: 2 }}>
+      <div aria-live="polite" role="status">
+        {toast && (
+          <div key={toast.id} className="toast">
+            <span aria-hidden>✓</span> {toast.text}
+          </div>
+        )}
+      </div>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h2 style={{ fontSize: 24 }}>Add a book</h2>
         <button className="lnk" onClick={onClose}>Done</button>
