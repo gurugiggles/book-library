@@ -37,22 +37,29 @@ export default function AddBook({
       return;
     }
     setSearching(true);
+    const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Search failed");
         setResults(json.results ?? []);
         setError("");
       } catch (e) {
+        if (ctrl.signal.aborted) return; // a newer search replaced this one
         setResults([]);
         setError(e instanceof Error ? e.message : "Search failed");
       } finally {
-        setSearching(false);
-        setSearched(true);
+        if (!ctrl.signal.aborted) {
+          setSearching(false);
+          setSearched(true);
+        }
       }
     }, 300);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
   }, [q]);
 
   const isOwned = (r: { work_key: string; title: string; author: string }) =>
